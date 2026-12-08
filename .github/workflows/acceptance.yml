@@ -330,8 +330,8 @@ jobs:
       # The official image, configured the way search_elastic expects: one node,
       # no TLS or authentication (8.x turns both on by default), and a fixed heap
       # instead of half the runner's memory. search_elastic's ingest pipeline
-      # uses the attachment processor, a module from 8.4 on but a plugin on 7.x,
-      # so 7.x installs it before starting.
+      # uses the attachment processor, a module from 8.4 on but a plugin before
+      # that, so older versions install it before starting.
       #
       # No --rm: if Elasticsearch fails to start, the container has to survive
       # for the failure step below to print its log.
@@ -342,7 +342,7 @@ jobs:
         run: |
           cmd=()
           case "${ES_VERSION}" in
-            7.*)
+            [0-7].* | 8.[0-3].*)
               cmd=(bash -c 'bin/elasticsearch-plugin install --batch --silent ingest-attachment && exec /usr/local/bin/docker-entrypoint.sh eswrapper')
               ;;
           esac
