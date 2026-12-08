@@ -1,0 +1,11 @@
+Change: Run Elasticsearch from the official image in acceptance tests
+
+The acceptance workflow now starts `docker.io/library/elasticsearch` instead of
+`owncloudops/elasticsearch`, which was only ever built for 7.x. That makes
+Elasticsearch 8 available to callers. `elasticsearch-version` must now be a full
+tag of the official image, such as `7.17.28` or `8.19.26`; a bare `7.17` no
+longer resolves. The container runs as one node without TLS or authentication,
+and on 7.x it installs the ingest-attachment plugin before starting, which 8.x
+ships as a module.
+
+https://github.com/owncloud/reusable-workflows/pull/114

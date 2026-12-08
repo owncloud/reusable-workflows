@@ -229,5 +229,16 @@ jobs:
       app-repository: owncloud/search_elastic
       do-api-tests: true
       filter-tags: '@smokeTest'
-      elasticsearch-version: '7.17'
+      elasticsearch-version: '7.17.28'
+      test-suites: "['apiSearchElastic']"
+
+  acceptance-api-elasticsearch-8:
+    name: API acceptance tests with Elasticsearch 8
+    uses: $/.github/workflows/acceptance.yml
+    with:
+      app-name: search_elastic
+      app-repository: owncloud/search_elastic
+      do-api-tests: true
+      filter-tags: '@smokeTest'
+      elasticsearch-version: '8.19.26'
       test-suites: "['apiSearchElastic']"
