@@ -86,7 +86,7 @@ on:
         type: boolean
         default: false
       elasticsearch-version:
-        description: 'Elasticsearch version to provide for tests - empty means no Elasticsearch'
+        description: 'Elasticsearch version to provide for tests, a full tag of the official image such as 7.17.28 or 8.19.26 - empty means no Elasticsearch'
         required: false
         type: string
         default: ''
@@ -326,16 +326,36 @@ jobs:
 
       # started on the host network so the app finds it under its default
       # "localhost:9200" setting, with no occ configuration needed
+      #
+      # The official image, configured the way search_elastic expects: one node,
+      # no TLS or authentication (8.x turns both on by default), and a fixed heap
+      # instead of half the runner's memory. search_elastic's ingest pipeline
+      # uses the attachment processor, a module from 8.4 on but a plugin before
+      # that, so older versions install it before starting.
+      #
+      # No --rm: if Elasticsearch fails to start, the container has to survive
+      # for the failure step below to print its log.
       - name: Elasticsearch
         if: ${{ inputs.elasticsearch-version != '' }}
         env:
           ES_VERSION: ${{ inputs.elasticsearch-version }}
         run: |
-          docker run -d --rm --network host \
+          cmd=()
+          case "${ES_VERSION}" in
+            [0-7].* | 8.[0-3].*)
+              cmd=(bash -c 'bin/elasticsearch-plugin install --batch --silent ingest-attachment && exec /usr/local/bin/docker-entrypoint.sh eswrapper')
+              ;;
+          esac
+          docker run -d --network host \
             --name elasticsearch \
-            -e ELASTICSEARCH_ROOT_LOG_LEVEL=warn \
-            -e ELASTICSEARCH_BOOTSTRAP_MEMORY_LOCK=false \
-            "owncloudops/elasticsearch:${ES_VERSION}"
+            -e discovery.type=single-node \
+            -e xpack.security.enabled=false \
+            -e cluster.routing.allocation.disk.threshold_enabled=false \
+            -e bootstrap.memory_lock=false \
+            -e logger.level=WARN \
+            -e "ES_JAVA_OPTS=-Xms1g -Xmx1g" \
+            "docker.io/library/elasticsearch:${ES_VERSION}" \
+            "${cmd[@]}"
 
       - name: Make local core
         run: |
