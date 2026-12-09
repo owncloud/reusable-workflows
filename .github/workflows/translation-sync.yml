@@ -132,7 +132,7 @@ jobs:
           SUB_PATH: ${{ inputs.sub_path }}
         run: |
           cd "$SUB_PATH"
-          tx push -s --skip
+          tx push -s
 
       - name: Translation pull (make)
         if: inputs.mode == 'make'

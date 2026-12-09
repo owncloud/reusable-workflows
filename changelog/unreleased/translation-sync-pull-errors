@@ -1,8 +1,9 @@
-Bugfix: Fail the translation sync when tx pull fails
+Bugfix: Fail the translation sync when tx push or tx pull fails
 
-The old and native modes ran tx pull with --skip, which turns a failed download
-into a warning. A token without access to the Transifex project gave a green run
-that pulled nothing, so translations could stop syncing without anyone noticing.
-tx pull now aborts on the first failed download and the job fails.
+The old and native modes ran tx push and tx pull with --skip, which turns a
+failed upload or download into a warning. A token without access to the
+Transifex project gave a green run that pulled nothing, so translations could
+stop syncing without anyone noticing. Both commands now exit non-zero when a
+file fails, and the job fails.
 
 https://github.com/owncloud/reusable-workflows/pull/115
