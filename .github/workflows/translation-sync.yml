@@ -132,7 +132,7 @@ jobs:
           SUB_PATH: ${{ inputs.sub_path }}
         run: |
           cd "$SUB_PATH"
-          tx push -s --skip
+          tx push -s
 
       - name: Translation pull (make)
         if: inputs.mode == 'make'
@@ -150,7 +150,7 @@ jobs:
           SUB_PATH: ${{ inputs.sub_path }}
         run: |
           cd "$SUB_PATH"
-          tx pull -a --skip --minimum-perc=75 -f
+          tx pull -a --minimum-perc=75 -f
 
       - name: Translation writer (make)
         if: inputs.mode == 'make'
